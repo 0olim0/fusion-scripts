@@ -1,0 +1,17 @@
+{
+    "autodeskProduct": "Fusion",
+    "type": "addin",
+    "id": "7d3c9a4e-2b1f-4c8a-9e6d-5f0a1b2c3d4e",
+    "version": "1.0.0",
+    "name": "Vibe Assistant",
+    "description": "Recoit les pieces a modeliser depuis le repo GitHub et les construit automatiquement dans Fusion.",
+    "supportedOS": "windows|mac",
+    "edit": {
+        "commands": [
+            {
+                "path": "./VibeAssistant.py",
+                "startupCodeVersion": "1.0"
+            }
+        ]
+    }
+}

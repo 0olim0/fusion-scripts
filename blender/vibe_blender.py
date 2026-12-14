@@ -1,7 +1,7 @@
 bl_info = {
     "name": "Vibe Assistant",
     "author": "Vibe (Mistral)",
-    "version": (1, 0, 0),
+    "version": (1, 1, 0),
     "blender": (2, 80, 0),
     "location": "Vue 3D > touche N > onglet Vibe",
     "description": "Recoit automatiquement les modeles envoyes par Vibe depuis GitHub",
@@ -94,13 +94,14 @@ def _poll_once():
                 _exec_job(code, name)
                 _state["executed"] += 1
             except Exception:
-                errors.append("--- " + name + " ---\n" + traceback.format_exc())
+                errors.append("--- " + name + " (" + branch + ") ---\n" + traceback.format_exc())
         _state["done"][branch] = "ok" if not errors else "errors"
         _save_done()
         if errors:
             _state["last_error"] = "\n\n".join(errors)
-            _state["status"] = "Erreur (voir console)"
+            _state["status"] = "Erreur sur le dernier job"
         else:
+            _state["last_error"] = ""
             _state["status"] = "OK - " + str(_state["executed"]) + " job(s) execute(s)"
 
 
@@ -110,9 +111,11 @@ def _poll_timer():
         return None
     try:
         _poll_once()
+    except urllib.error.URLError:
+        _state["status"] = "Reseau indisponible (nouvel essai dans 60 s)"
     except Exception:
-        _state["last_error"] = traceback.format_exc()
         _state["status"] = "Recherche en cours..."
+        print("Vibe Assistant : erreur reseau/cycle:\n" + traceback.format_exc())
     for area in bpy.context.screen.areas if bpy.context.screen else []:
         area.tag_redraw()
     return POLL_SECONDS
@@ -122,10 +125,6 @@ def _start():
     if not bpy.app.timers.is_registered(_poll_timer):
         _state["running"] = True
         bpy.app.timers.register(_poll_timer, first_interval=1.0, persistent=True)
-
-
-def _stop():
-    _state["running"] = False
 
 
 class VIBE_OT_start(bpy.types.Operator):
@@ -146,7 +145,7 @@ class VIBE_OT_stop(bpy.types.Operator):
     bl_description = "Arrete la recherche automatique"
 
     def execute(self, context):
-        _stop()
+        _state["running"] = False
         _state["status"] = "Arrete"
         return {"FINISHED"}
 
@@ -172,9 +171,22 @@ class VIBE_OT_test(bpy.types.Operator):
         try:
             _poll_once()
             self.report({"INFO"}, "Vibe : " + _state["status"])
-        except Exception:
+        except urllib.error.URLError:
             self.report({"WARNING"}, "Vibe : reseau indisponible")
-            _state["last_error"] = traceback.format_exc()
+        except Exception:
+            self.report({"WARNING"}, "Vibe : erreur de recherche (voir console)")
+            print("Vibe Assistant :\n" + traceback.format_exc())
+        return {"FINISHED"}
+
+
+class VIBE_OT_copy_error(bpy.types.Operator):
+    bl_idname = "vibe.copy_error"
+    bl_label = "Copier l'erreur"
+    bl_description = "Copie le rapport d'erreur complet dans le presse-papier"
+
+    def execute(self, context):
+        context.window_manager.clipboard = _state["last_error"]
+        self.report({"INFO"}, "Erreur copiee : colle-la dans la conversation Vibe")
         return {"FINISHED"}
 
 
@@ -196,13 +208,14 @@ class VIBE_PT_panel(bpy.types.Panel):
         layout.operator("vibe.reset", icon="X")
         if _state["last_error"]:
             box = layout.box()
-            box.label(text="Derniere erreur :", icon="ERROR")
-            lines = _state["last_error"].strip().splitlines()[-3:]
-            for line in lines:
-                box.label(text=line[:60])
+            box.label(text="Erreur du dernier job :", icon="ERROR")
+            lines = _state["last_error"].strip().splitlines()
+            for line in lines[-6:]:
+                box.label(text=line[:70])
+            box.operator("vibe.copy_error", icon="COPYDOWN")
 
 
-classes = (VIBE_OT_start, VIBE_OT_stop, VIBE_OT_reset, VIBE_OT_test, VIBE_PT_panel)
+classes = (VIBE_OT_start, VIBE_OT_stop, VIBE_OT_reset, VIBE_OT_test, VIBE_OT_copy_error, VIBE_PT_panel)
 
 
 def register():
@@ -213,7 +226,7 @@ def register():
 
 
 def unregister():
-    _stop()
+    _state["running"] = False
     for c in classes:
         bpy.utils.unregister_class(c)
 

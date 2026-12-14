@@ -1,7 +1,7 @@
 bl_info = {
     "name": "Vibe Assistant",
     "author": "Vibe (Mistral)",
-    "version": (1, 1, 0),
+    "version": (1, 1, 1),
     "blender": (2, 80, 0),
     "location": "Vue 3D > touche N > onglet Vibe",
     "description": "Recoit automatiquement les modeles envoyes par Vibe depuis GitHub",
@@ -199,20 +199,20 @@ class VIBE_PT_panel(bpy.types.Panel):
     def draw(self, context):
         layout = self.layout
         if _state["running"]:
-            layout.label(text="Actif - " + _state["status"], icon="LINKED")
-            layout.operator("vibe.stop", icon="PAUSE")
+            layout.label(text="Actif - " + _state["status"])
+            layout.operator("vibe.stop")
         else:
-            layout.label(text="Arrete", icon="UNLINKED")
-            layout.operator("vibe.start", icon="PLAY")
-        layout.operator("vibe.test", icon="REFRESH")
-        layout.operator("vibe.reset", icon="X")
+            layout.label(text="Arrete")
+            layout.operator("vibe.start")
+        layout.operator("vibe.test")
+        layout.operator("vibe.reset")
         if _state["last_error"]:
             box = layout.box()
-            box.label(text="Erreur du dernier job :", icon="ERROR")
+            box.label(text="Erreur du dernier job :")
             lines = _state["last_error"].strip().splitlines()
             for line in lines[-6:]:
                 box.label(text=line[:70])
-            box.operator("vibe.copy_error", icon="COPYDOWN")
+            box.operator("vibe.copy_error")
 
 
 classes = (VIBE_OT_start, VIBE_OT_stop, VIBE_OT_reset, VIBE_OT_test, VIBE_OT_copy_error, VIBE_PT_panel)

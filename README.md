@@ -16,3 +16,15 @@ Pont entre Vibe (agent IA) et Fusion 360 : demande une piece a Vibe, elle est co
 - Chaque branche job contient un `queue.json` (liste de scripts) et les scripts dans `jobs/`.
 - Les scripts Python (API Fusion 360) sont executes dans le document ouvert : la piece apparait avec son historique complet.
 - Les branches deja traitees sont memorisees localement dans `vibe_state.json` (jamais executees deux fois).
+
+
+## Blender
+
+L'addon Blender `blender/vibe_blender.py` fait la meme chose cote Blender :
+panneau "Vibe" dans la vue 3D (touche N), recherche les branches `vibe/job-*`
+toutes les 60 secondes, execute les scripts Blender (bpy) listes dans chaque
+`queue.json`, et memorise localement les jobs deja executes dans
+`vibe_blender_state.json`.
+
+Boutons : Demarrer / Arreter, Verifier maintenant (recherche immediate),
+Oublier les jobs executes (pour retester).

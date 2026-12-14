@@ -16,6 +16,12 @@ MAT = [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 #   - les couleurs doivent etre visibles au rendu F12
 #   - le rapport QA ci-dessous verifie tout, erreurs = console
 # ============================================================
+def guard(label, fn):
+    try:
+        fn()
+    except Exception:
+        print("Vibe [" + label + "] erreur (ignoriee):\n" + traceback.format_exc())
+
 for ob in list(bpy.data.objects):
     if ob.name.startswith("Vibe") or ob.name == "CauldronVibe":
         bpy.data.objects.remove(ob, do_unlink=True)
@@ -158,7 +164,6 @@ def make_shading():
                     space.shading.type = 'MATERIAL'
 
 guard("affichage", make_shading)
-
 
 import math
 

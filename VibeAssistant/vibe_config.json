@@ -1,3 +1,6 @@
 {
-    "repo": "0olim0/fusion-scripts"
+    "repo": "0olim0/fusion-scripts",
+    "live_branch": "vibe/live",
+    "live_poll_seconds": 2,
+    "token": ""
 }

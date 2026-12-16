@@ -2,9 +2,9 @@
     "autodeskProduct": "Fusion",
     "type": "addin",
     "id": "7d3c9a4e-2b1f-4c8a-9e6d-5f0a1b2c3d4e",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "name": "Vibe Assistant",
-    "description": "Recoit les pieces a modeliser depuis le repo GitHub et les construit automatiquement dans Fusion.",
+    "description": "Mode live : construit les pieces dans Fusion etape par etape (~2 s), en direct, depuis le repo GitHub. Mode normal (jobs) conserve.",
     "supportedOS": "windows|mac",
     "edit": {
         "commands": [
